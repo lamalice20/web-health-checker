@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <title>Archives - Web Health Checker Pro</title>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-globe"></i> Web Health Checker
+            </div>
+            <div class="nav-liens">
+                <a href="/" class="nav-lien"><i class="fas fa-home"></i> Accueil</a>
+                <a href="/scan" class="nav-lien"><i class="fas fa-search"></i> Scanner</a>
+                <a href="/analyse" class="nav-lien"><i class="fas fa-chart-bar"></i> Analyses</a>
+                <a href="/dashboard" class="nav-lien"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="/archives" class="nav-lien active"><i class="fas fa-box"></i> Archives</a>
+            </div>
+            <div class="nav-bascule">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="archives-section">
+        <div class="container">
+            <h1 class="titre-section">
+                <i class="fas fa-box"></i> Scans Archivés
+            </h1>
+
+            {% if archives %}
+                {% for archive in archives %}
+                <div class="carte-scan">
+                    <div class="en-tete-scan">
+                        <h2>Scan Archivé {{ loop.index }} - {{ archive.timestamp }}</h2>
+                        <div class="meta-scan">
+                            <span><i class="fas fa-list"></i> {{ archive.url_count }} URLs</span>
+                            <a href="/download/{{ archive.csv_filename }}" class="btn btn-petit">
+                                <i class="fas fa-download"></i> Télécharger CSV
+                            </a>
+                            <form action="/restore/{{ loop.index0 }}" method="post" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir restaurer ce scan dans les analyses actives ?')">
+                                <button type="submit" class="btn btn-petit btn-succes">
+                                    <i class="fas fa-undo"></i> Restaurer
+                                </button>
+                            </form>
+                            <form action="/delete_archive/{{ loop.index0 }}" method="post" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer définitivement ce scan archivé ? Cette action ne peut pas être annulée.')">
+                                <button type="submit" class="btn btn-petit btn-danger">
+                                    <i class="fas fa-trash"></i> Supprimer
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="tableau-resultats">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-link"></i> URL</th>
+                                    <th><i class="fas fa-info-circle"></i> Status</th>
+                                    <th><i class="fas fa-clock"></i> Response Time</th>
+                                    <th><i class="fas fa-code"></i> Status Code</th>
+                                    <th><i class="fas fa-shield-alt"></i> SSL</th>
+                                    <th><i class="fas fa-server"></i> DNS</th>
+                                    <th><i class="fas fa-route"></i> Redirect</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for result in archive.results %}
+                                <tr>
+                                    <td>{{ result.url }}</td>
+                                    <td class="{% if 'ONLINE' in result.status %}status-online{% else %}status-offline{% endif %}">
+                                        {{ result.status }}
+                                    </td>
+                                    <td>{{ result.response_time or 'N/A' }}s</td>
+                                    <td>{{ result.status_code or 'N/A' }}</td>
+                                    <td class="{% if result.ssl_valid %}status-valid{% else %}status-invalid{% endif %}">
+                                        {{ result.ssl_status }}
+                                    </td>
+                                    <td class="{% if 'RESOLVED' in result.dns_status %}status-valid{% else %}status-invalid{% endif %}">
+                                        {{ result.dns_status }}
+                                    </td>
+                                    <td>
+                                        {% if result.redirects %}
+                                            {{ result.redirect_code }} → {{ result.redirect_url }}
+                                        {% else %}
+                                            None
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="aucun-scan">
+                    <i class="fas fa-archive"></i>
+                    <h2>Aucun scan archivé</h2>
+                    <p>Les scans archivés apparaîtront ici. Déplacez les scans des Analyses pour les archiver.</p>
+                    <a href="/analyse" class="btn btn-principal">
+                        <i class="fas fa-chart-bar"></i> Voir les Analyses
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <script>
+        // Menu hamburger pour mobile
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggle = document.querySelector('.nav-bascule');
+            const menu = document.querySelector('.nav-liens');
+            
+            if (toggle && menu) {
+                toggle.addEventListener('click', function() {
+                    menu.classList.toggle('active');
+                    // Animation des barres du hamburger
+                    const spans = this.querySelectorAll('span');
+                    spans.forEach(span => span.classList.toggle('active'));
+                });
+                
+                // Fermer le menu en cliquant sur un lien
+                menu.querySelectorAll('.nav-lien').forEach(link => {
+                    link.addEventListener('click', function() {
+                        menu.classList.remove('active');
+                        const spans = toggle.querySelectorAll('span');
+                        spans.forEach(span => span.classList.remove('active'));
+                    });
+                });
+                
+                // Fermer le menu en cliquant en dehors
+                document.addEventListener('click', function(e) {
+                    if (!toggle.contains(e.target) && !menu.contains(e.target)) {
+                        menu.classList.remove('active');
+                        const spans = toggle.querySelectorAll('span');
+                        spans.forEach(span => span.classList.remove('active'));
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

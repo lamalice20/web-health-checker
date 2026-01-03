@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <title>Web Health Checker Pro</title>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-conteneur">
+            <div class="nav-logo">
+                <i class="fas fa-globe"></i> Web Health Checker
+            </div>
+            <div class="nav-liens">
+                <a href="/" class="nav-lien active"><i class="fas fa-home"></i> Accueil</a>
+                <a href="/scan" class="nav-lien"><i class="fas fa-search"></i> Scanner</a>
+                <a href="/analyse" class="nav-lien"><i class="fas fa-chart-bar"></i> Analyses</a>
+                <a href="/dashboard" class="nav-lien"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="/archives" class="nav-lien"><i class="fas fa-box"></i> Archives</a>
+            </div>
+            <div class="nav-bascule">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-contenu">
+            <h1 class="hero-titre">
+                <i class="fas fa-rocket"></i> Surveillez Vos Sites Web Comme un Pro
+            </h1>
+            <p class="hero-sous-titre">
+                Vérification avancée de la santé web avec analyse SSL, DNS et redirections. Scannez un site unique ou des fichiers CSV en masse.
+            </p>
+            <div class="hero-boutons">
+                <a href="/scan" class="btn btn-principal">
+                    <i class="fas fa-play"></i> Commencer le Scan
+                </a>
+                <a href="/analyse" class="btn btn-secondaire">
+                    <i class="fas fa-chart-line"></i> Voir les Analyses
+                </a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <i class="fas fa-server"></i>
+        </div>
+    </section>
+
+    <section class="fonctionnalites">
+        <div class="container">
+            <h2 class="titre-section">Fonctionnalités Puissantes</h2>
+            <div class="grille-fonctionnalites">
+                <div class="carte-fonctionnalite">
+                    <i class="fas fa-bolt icone-fonctionnalite"></i>
+                    <h3>Scan en Temps Réel</h3>
+                    <p>Vérifiez le statut des sites, les temps de réponse et plus encore instantanément.</p>
+                </div>
+                <div class="carte-fonctionnalite">
+                    <i class="fas fa-shield-alt icone-fonctionnalite"></i>
+                    <h3>Vérification Certificat SSL</h3>
+                    <p>Vérifiez la validité SSL et la sécurité de vos domaines.</p>
+                </div>
+                <div class="carte-fonctionnalite">
+                    <i class="fas fa-network-wired icone-fonctionnalite"></i>
+                    <h3>Résolution DNS</h3>
+                    <p>Assurez-vous d'une configuration DNS correcte et d'une résolution IP.</p>
+                </div>
+                <div class="carte-fonctionnalite">
+                    <i class="fas fa-route icone-fonctionnalite"></i>
+                    <h3>Détection de Redirections</h3>
+                    <p>Suivez les redirections HTTP et les codes de réponse.</p>
+                </div>
+                <div class="carte-fonctionnalite">
+                    <i class="fas fa-file-csv icone-fonctionnalite"></i>
+                    <h3>Scan CSV en Masse</h3>
+                    <p>Téléchargez des fichiers CSV pour scanner plusieurs sites web à la fois.</p>
+                </div>
+                <div class="carte-fonctionnalite">
+                    <i class="fas fa-upload icone-fonctionnalite"></i>
+                    <h3>Télécharger Rapports</h3>
+                    <p>Téléchargez des rapports CSV existants pour afficher et gérer des scans précédents.</p>
+                </div>
+                <div class="carte-fonctionnalite">
+                    <i class="fas fa-archive icone-fonctionnalite"></i>
+                    <h3>Gestion des Archives</h3>
+                    <p>Archivez et restaurez des scans avec des confirmations de suppression sécurisée.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Web Health Checker Pro. Construit avec <i class="fas fa-heart"></i> pour la surveillance web.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Menu hamburger pour mobile
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggle = document.querySelector('.nav-bascule');
+            const menu = document.querySelector('.nav-liens');
+            
+            if (toggle && menu) {
+                toggle.addEventListener('click', function() {
+                    menu.classList.toggle('active');
+                    // Animation des barres du hamburger
+                    const spans = this.querySelectorAll('span');
+                    spans.forEach(span => span.classList.toggle('active'));
+                });
+                
+                // Fermer le menu en cliquant sur un lien
+                menu.querySelectorAll('.nav-lien').forEach(link => {
+                    link.addEventListener('click', function() {
+                        menu.classList.remove('active');
+                        const spans = toggle.querySelectorAll('span');
+                        spans.forEach(span => span.classList.remove('active'));
+                    });
+                });
+                
+                // Fermer le menu en cliquant en dehors
+                document.addEventListener('click', function(e) {
+                    if (!toggle.contains(e.target) && !menu.contains(e.target)) {
+                        menu.classList.remove('active');
+                        const spans = toggle.querySelectorAll('span');
+                        spans.forEach(span => span.classList.remove('active'));
+                    }
+                });
+            }
+        });
+
+        // Effet scroll navbar
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Effet ripple sur les liens de navigation
+        document.querySelectorAll('.nav-lien').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const ripple = document.createElement('span');
+                ripple.classList.add('ripple');
+                this.appendChild(ripple);
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+                ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+    </script>
+</body>
+</html>

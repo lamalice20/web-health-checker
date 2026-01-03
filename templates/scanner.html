@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <title>Scanner - Web Health Checker Pro</title>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-conteneur">
+            <div class="nav-logo">
+                <i class="fas fa-globe"></i> Web Health Checker
+            </div>
+            <div class="nav-liens">
+                <a href="/" class="nav-lien"><i class="fas fa-home"></i> Accueil</a>
+                <a href="/scan" class="nav-lien active"><i class="fas fa-search"></i> Scanner</a>
+                <a href="/analyse" class="nav-lien"><i class="fas fa-chart-bar"></i> Analyses</a>
+                <a href="/dashboard" class="nav-lien"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="/archives" class="nav-lien"><i class="fas fa-box"></i> Archives</a>
+            </div>
+            <div class="nav-bascule">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="section-scanner">
+        <div class="container">
+            <div class="carte-scanner">
+                <h1 class="titre-scanner">
+                    <i class="fas fa-search"></i> Scanner de Site Web
+                </h1>
+                <p class="sous-titre-scanner">
+                    Scannez un site web unique ou téléchargez un fichier CSV avec plusieurs URLs pour une analyse en masse.
+                </p>
+                
+                <form action="/scan" method="post" enctype="multipart/form-data" class="scanner-form" id="scanForm">
+                    <div class="onglets-formulaire">
+                        <input type="radio" id="single" name="scan_type" value="single" checked>
+                        <label for="single" class="etiquette-onglet">
+                            <i class="fas fa-link"></i> URL Unique
+                        </label>
+                        <input type="radio" id="bulk" name="scan_type" value="bulk">
+                        <label for="bulk" class="etiquette-onglet">
+                            <i class="fas fa-list"></i> CSV en Masse
+                        </label>
+                        <input type="radio" id="report" name="scan_type" value="report">
+                        <label for="report" class="etiquette-onglet">
+                            <i class="fas fa-upload"></i> Télécharger Rapport
+                        </label>
+                    </div>
+                    
+                    <div class="contenu-formulaire">
+                        <div class="single-input">
+                            <label for="url">URL du Site Web</label>
+                            <input type="url" id="url" name="url" placeholder="https://exemple.com" required>
+                        </div>
+                        
+                        <div class="bulk-input" style="display: none;">
+                            <label for="csv_file">Fichier CSV (URLs dans la première colonne)</label>
+                            <input type="file" id="csv_file" name="csv_file" accept=".csv">
+                            <small>Le CSV doit contenir des URLs commençant par http:// ou https://</small>
+                        </div>
+
+                        <div class="report-input" style="display: none;">
+                            <label for="report_file">Fichier Rapport CSV</label>
+                            <input type="file" id="report_file" name="report_file" accept=".csv">
+                            <small>Téléchargez un rapport CSV généré précédemment pour l'afficher dans Analyses</small>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-principal btn-grand" id="scanButton">
+                        <i class="fas fa-play"></i> Lancer le Scan
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Correction du problème de basculement des onglets
+        document.querySelectorAll('input[name="scan_type"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const singleInput = document.querySelector('.single-input');
+                const bulkInput = document.querySelector('.bulk-input');
+                const reportInput = document.querySelector('.report-input');
+                const urlInput = document.getElementById('url');
+                const csvInput = document.getElementById('csv_file');
+                const reportFileInput = document.getElementById('report_file');
+                
+                // Réinitialiser tous les champs required
+                urlInput.required = false;
+                csvInput.required = false;
+                reportFileInput.required = false;
+                
+                // Cacher tous les inputs
+                singleInput.style.display = 'none';
+                bulkInput.style.display = 'none';
+                reportInput.style.display = 'none';
+                
+                // Afficher l'input correspondant
+                if (this.value === 'single') {
+                    singleInput.style.display = 'block';
+                    urlInput.required = true;
+                    // Mettre à jour le texte du bouton
+                    document.getElementById('scanButton').innerHTML = '<i class="fas fa-play"></i> Lancer le Scan';
+                } else if (this.value === 'bulk') {
+                    bulkInput.style.display = 'block';
+                    csvInput.required = true;
+                    // Mettre à jour le texte du bouton
+                    document.getElementById('scanButton').innerHTML = '<i class="fas fa-play"></i> Lancer le Scan en Masse';
+                } else if (this.value === 'report') {
+                    reportInput.style.display = 'block';
+                    reportFileInput.required = true;
+                    // Mettre à jour le texte du bouton
+                    document.getElementById('scanButton').innerHTML = '<i class="fas fa-upload"></i> Télécharger le Rapport';
+                }
+            });
+        });
+
+        // Initialiser l'affichage au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            // Forcer l'affichage de l'input single au chargement
+            const singleInput = document.querySelector('.single-input');
+            singleInput.style.display = 'block';
+            
+            // S'assurer que l'URL est required par défaut
+            document.getElementById('url').required = true;
+            
+            // Afficher un message si retour avec erreur
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('error')) {
+                alert(urlParams.get('error'));
+            }
+        });
+
+        // Validation du formulaire
+        document.getElementById('scanForm').addEventListener('submit', function(e) {
+            const scanType = document.querySelector('input[name="scan_type"]:checked').value;
+            let isValid = true;
+            
+            console.log("Type de scan sélectionné:", scanType);
+            
+            if (scanType === 'single') {
+                const urlInput = document.getElementById('url');
+                if (!urlInput.value.trim()) {
+                    isValid = false;
+                    alert('Veuillez entrer une URL valide');
+                    urlInput.focus();
+                }
+            } else if (scanType === 'bulk') {
+                const csvInput = document.getElementById('csv_file');
+                if (!csvInput.files.length) {
+                    isValid = false;
+                    alert('Veuillez sélectionner un fichier CSV');
+                    csvInput.focus();
+                }
+            } else if (scanType === 'report') {
+                const reportInput = document.getElementById('report_file');
+                if (!reportInput.files.length) {
+                    isValid = false;
+                    alert('Veuillez sélectionner un fichier de rapport');
+                    reportInput.focus();
+                }
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+                return false;
+            }
+            
+            // Ajouter un effet de chargement sur le bouton
+            const button = document.getElementById('scanButton');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traitement en cours...';
+            button.disabled = true;
+            
+            console.log("Formulaire soumis avec succès");
+            
+            // Réactiver le bouton après 10 secondes (au cas où la soumission échouerait)
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.disabled = false;
+                console.log("Bouton réactivé après timeout");
+            }, 10000);
+        });
+
+        // Menu hamburger pour mobile
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggle = document.querySelector('.nav-bascule');
+            const menu = document.querySelector('.nav-liens');
+            
+            if (toggle && menu) {
+                toggle.addEventListener('click', function() {
+                    menu.classList.toggle('active');
+                    // Animation des barres du hamburger
+                    const spans = this.querySelectorAll('span');
+                    spans.forEach(span => span.classList.toggle('active'));
+                });
+                
+                // Fermer le menu en cliquant sur un lien
+                menu.querySelectorAll('.nav-lien').forEach(link => {
+                    link.addEventListener('click', function() {
+                        menu.classList.remove('active');
+                        const spans = toggle.querySelectorAll('span');
+                        spans.forEach(span => span.classList.remove('active'));
+                    });
+                });
+                
+                // Fermer le menu en cliquant en dehors
+                document.addEventListener('click', function(e) {
+                    if (!toggle.contains(e.target) && !menu.contains(e.target)) {
+                        menu.classList.remove('active');
+                        const spans = toggle.querySelectorAll('span');
+                        spans.forEach(span => span.classList.remove('active'));
+                    }
+                });
+            }
+        });
+
+        // Effet ripple sur les liens de navigation
+        document.querySelectorAll('.nav-lien').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const ripple = document.createElement('span');
+                ripple.classList.add('ripple');
+                this.appendChild(ripple);
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+                ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+
+        // Animation d'entrée pour la carte scanner
+        document.addEventListener('DOMContentLoaded', function() {
+            const carteScanner = document.querySelector('.carte-scanner');
+            if (carteScanner) {
+                carteScanner.style.opacity = '0';
+                carteScanner.style.transform = 'translateY(30px)';
+                
+                setTimeout(() => {
+                    carteScanner.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+                    carteScanner.style.opacity = '1';
+                    carteScanner.style.transform = 'translateY(0)';
+                }, 300);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+dns_ip,dns_status,dns_time,error,redirect_code,redirect_url,redirects,response_time,ssl_expires,ssl_issuer,ssl_status,ssl_valid,status,status_code,url
+142.251.47.174,✅ RESOLVED,0.044,,301,https://www.youtube.com/,True,1.293,Feb 16 08:38:52 2026 GMT,"{'countryName': 'US', 'organizationName': 'Google Trust Services', 'commonName': 'WR2'}",🔐 VALID SSL,True,✅ ONLINE,200,https://youtube.com

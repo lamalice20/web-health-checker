@@ -6,6 +6,7 @@ import urllib.request
 import time
 import csv
 import ssl
+import json
 import socket
 
 DEFAULT_TIMEOUT = 10
@@ -119,7 +120,7 @@ def check_dns(url):
     except Exception as e:
         return {"dns_status": f"❌ DNS ERROR: {str(e)}"}
 
-def save_to_csv(results, filename="status_report.csv"):
+def save_to_csv(results, csv_filename="status_report.csv"):
     """Exporte les résultats en CSV avec gestion des champs optionnels"""
     if not results:
         return False
@@ -132,7 +133,7 @@ def save_to_csv(results, filename="status_report.csv"):
     fieldnames = sorted(all_fields)
     
     try:
-        with open(filename, 'w', newline='', encoding='utf-8') as f:
+        with open(csv_filename, 'w', newline='', encoding='utf-8') as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames)
             writer.writeheader()
             

@@ -1,0 +1,42 @@
+.navbar {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    background-color: rgb(44, 113, 71);
+    padding: 10px 10px;
+}
+
+.navlink {
+    color: rgb(255, 255, 255);
+    text-decoration: none;
+    padding: 3px 5px;
+    font-weight: bolder;
+    transition: background-color 0.5s ease-out, border-radius 0.5s ease-in;
+}
+
+.navlink:hover {
+    transition: background-color 0.5s ease-out, ;
+    background-color: rgb(108, 172, 123);
+    border-radius: 30px;
+    box-shadow: 3px 3px 3px rgb(101, 201, 141);
+}
+
+@keyframes test {
+    0% {
+        transform: scale(1);
+        box-shadow: 3px 3px 3px rgba(101, 201, 141, 0);
+    }
+    50% {
+        transform: scale(1.05);
+        box-shadow: 6px 6px 8px rgba(101, 201, 141, 0.35);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 3px 3px 3px rgba(101, 201, 141, 0);
+    }
+}
+
+/* Exemple d'utilisation : lancer l'animation au survol */
+.navlink:hover {
+    animation: test 700ms ease-in-out;
+}

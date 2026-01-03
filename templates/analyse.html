@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <title>Analyses - Web Health Checker Pro</title>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-conteneur">
+            <div class="nav-logo">
+                <i class="fas fa-globe"></i> Web Health Checker
+            </div>
+            <div class="nav-liens">
+                <a href="/" class="nav-lien"><i class="fas fa-home"></i> Accueil</a>
+                <a href="/scan" class="nav-lien"><i class="fas fa-search"></i> Scanner</a>
+                <a href="/analyse" class="nav-lien active"><i class="fas fa-chart-bar"></i> Analyses</a>
+                <a href="/dashboard" class="nav-lien"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                <a href="/archives" class="nav-lien"><i class="fas fa-box"></i> Archives</a>
+            </div>
+            <div class="nav-bascule">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <section class="section-analyses">
+        <div class="container">
+            <h1 class="titre-section">
+                <i class="fas fa-chart-bar"></i> Analyses de Scan
+            </h1>
+            
+            {% if scans %}
+                {% for scan in scans %}
+                <div class="carte-scan">
+                    <div class="en-tete-scan">
+                        <h2>Scan {{ loop.index }} - {{ scan.timestamp }}</h2>
+                        <div class="meta-scan">
+                            <span><i class="fas fa-list"></i> {{ scan.url_count }} URLs</span>
+                            {% if scan.csv_filename %}
+                            <a href="/download/{{ scan.csv_filename }}" class="btn btn-petit">
+                                <i class="fas fa-download"></i> Télécharger CSV
+                            </a>
+                            {% endif %}
+                            <form action="/archive/{{ loop.index0 }}" method="post" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir archiver ce scan ?')">
+                                <button type="submit" class="btn btn-petit btn-avertissement">
+                                    <i class="fas fa-archive"></i> Archiver
+                                </button>
+                            </form>
+                            <form action="/delete/{{ loop.index0 }}" method="post" style="display: inline;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer définitivement ce scan ? Cette action ne peut pas être annulée.')">
+                                <button type="submit" class="btn btn-petit btn-danger">
+                                    <i class="fas fa-trash"></i> Supprimer
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="tableau-resultats">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-link"></i> URL</th>
+                                    <th><i class="fas fa-info-circle"></i> Statut</th>
+                                    <th><i class="fas fa-clock"></i> Temps de Réponse</th>
+                                    <th><i class="fas fa-code"></i> Code de Statut</th>
+                                    <th><i class="fas fa-shield-alt"></i> SSL</th>
+                                    <th><i class="fas fa-server"></i> DNS</th>
+                                    <th><i class="fas fa-route"></i> Redirection</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for result in scan.results %}
+                                <tr>
+                                    <td class="url-cell">{{ result.url }}</td>
+                                    <td class="{% if 'ONLINE' in result.status|upper %}statut-en-ligne{% else %}statut-hors-ligne{% endif %}">
+                                        {{ result.status }}
+                                    </td>
+                                    <td>{{ result.response_time or 'N/A' }}{% if result.response_time %}s{% endif %}</td>
+                                    <td>{{ result.status_code or 'N/A' }}</td>
+                                    <td class="{% if result.ssl_valid %}statut-valide{% else %}statut-invalide{% endif %}">
+                                        {{ result.ssl_status or 'N/A' }}
+                                    </td>
+                                    <td class="{% if 'RESOLVED' in result.dns_status|upper %}statut-valide{% else %}statut-invalide{% endif %}">
+                                        {{ result.dns_status or 'N/A' }}
+                                    </td>
+                                    <td>
+                                        {% if result.redirects %}
+                                            {{ result.redirect_code }} → {{ result.redirect_url }}
+                                        {% else %}
+                                            Aucune
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="aucun-scan">
+                    <i class="fas fa-chart-bar"></i>
+                    <h2>Aucun scan disponible</h2>
+                    <p>Effectuez votre premier scan pour voir les analyses ici.</p>
+                    <a href="/scan" class="btn btn-principal">
+                        <i class="fas fa-plus"></i> Commencer le Scan
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <script>
+        // Menu hamburger pour mobile
+        document.addEventListener('DOMContentLoaded', function() {
+            const toggle = document.querySelector('.nav-bascule');
+            const menu = document.querySelector('.nav-liens');
+            
+            if (toggle && menu) {
+                toggle.addEventListener('click', function() {
+                    menu.classList.toggle('active');
+                    // Animation des barres du hamburger
+                    const spans = this.querySelectorAll('span');
+                    spans.forEach(span => span.classList.toggle('active'));
+                });
+                
+                // Fermer le menu en cliquant sur un lien
+                menu.querySelectorAll('.nav-lien').forEach(link => {
+                    link.addEventListener('click', function() {
+                        menu.classList.remove('active');
+                        const spans = toggle.querySelectorAll('span');
+                        spans.forEach(span => span.classList.remove('active'));
+                    });
+                });
+                
+                // Fermer le menu en cliquant en dehors
+                document.addEventListener('click', function(e) {
+                    if (!toggle.contains(e.target) && !menu.contains(e.target)) {
+                        menu.classList.remove('active');
+                        const spans = toggle.querySelectorAll('span');
+                        spans.forEach(span => span.classList.remove('active'));
+                    }
+                });
+            }
+            
+            // Animation d'entrée pour les cartes scan
+            const cartesScan = document.querySelectorAll('.carte-scan');
+            cartesScan.forEach((carte, index) => {
+                carte.style.opacity = '0';
+                carte.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    carte.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                    carte.style.opacity = '1';
+                    carte.style.transform = 'translateY(0)';
+                }, 100 * index);
+            });
+        });
+
+        // Effet ripple sur les liens de navigation
+        document.querySelectorAll('.nav-lien').forEach(link => {
+            link.addEventListener('click', function(e) {
+                const ripple = document.createElement('span');
+                ripple.classList.add('ripple');
+                this.appendChild(ripple);
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                ripple.style.width = ripple.style.height = size + 'px';
+                ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+                ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+        
+        // Fonction pour formater les cellules longues (URL)
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlCells = document.querySelectorAll('.url-cell');
+            urlCells.forEach(cell => {
+                const url = cell.textContent;
+                if (url.length > 50) {
+                    cell.title = url;
+                    cell.textContent = url.substring(0, 47) + '...';
+                }
+            });
+        });
+        
+        // Tri des colonnes (optionnel)
+        document.addEventListener('DOMContentLoaded', function() {
+            const headers = document.querySelectorAll('th');
+            headers.forEach((header, index) => {
+                if (index > 0 && index < headers.length - 1) { // Exclure URL et Redirection
+                    header.style.cursor = 'pointer';
+                    header.addEventListener('click', function() {
+                        const table = this.closest('table');
+                        const tbody = table.querySelector('tbody');
+                        const rows = Array.from(tbody.querySelectorAll('tr'));
+                        
+                        rows.sort((a, b) => {
+                            const aText = a.children[index].textContent.trim();
+                            const bText = b.children[index].textContent.trim();
+                            
+                            // Essayer de convertir en nombre si possible
+                            const aNum = parseFloat(aText);
+                            const bNum = parseFloat(bText);
+                            
+                            if (!isNaN(aNum) && !isNaN(bNum)) {
+                                return aNum - bNum;
+                            }
+                            
+                            return aText.localeCompare(bText);
+                        });
+                        
+                        // Trier dans l'ordre inverse si déjà trié
+                        if (this.dataset.sorted === 'asc') {
+                            rows.reverse();
+                            this.dataset.sorted = 'desc';
+                        } else {
+                            this.dataset.sorted = 'asc';
+                        }
+                        
+                        // Réappliquer les lignes triées
+                        rows.forEach(row => tbody.appendChild(row));
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

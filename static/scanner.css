@@ -1,0 +1,49 @@
+.scanner-container {
+    max-width: 600px;
+    margin: 50px auto;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(42, 123, 155, 0.1), rgba(87, 199, 133, 0.1));
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.scanner-container h1 {
+    color: #2a7b9b;
+    margin-bottom: 20px;
+    font-size: 2em;
+}
+
+.scanner-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.scanner-container input[type="url"] {
+    padding: 10px;
+    border: 2px solid #ddd;
+    border-radius: 5px;
+    font-size: 1em;
+    transition: border-color 0.3s;
+}
+
+.scanner-container input[type="url"]:focus {
+    border-color: #2a7b9b;
+    outline: none;
+}
+
+.scanner-container button {
+    padding: 10px 20px;
+    background: linear-gradient(90deg, rgba(42, 123, 155, 1), rgba(87, 199, 133, 1));
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1em;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.scanner-container button:hover {
+    background: linear-gradient(90deg, rgba(87, 199, 133, 1), rgba(42, 123, 155, 1));
+}

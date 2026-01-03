@@ -1,0 +1,2 @@
+dns_ip,dns_status,dns_time,error,redirects,response_time,ssl_error,ssl_status,ssl_valid,status,status_code,url
+127.0.0.1,✅ RESOLVED,0.0,,False,2.059,[WinError 10061] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée,🔓 SSL ERROR,False,✅ ONLINE,200,http://localhost/

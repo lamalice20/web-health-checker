@@ -1,0 +1,2 @@
+error,status,url
+"URL can't contain control characters. 'youtube.com, http' (found at least ' ')",❌ SCAN ERROR,"https://youtube.com, http://localhost"

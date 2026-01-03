@@ -1,0 +1,20 @@
+.Presentation {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 50px;
+    margin-left: 60px;
+}
+
+.P1 {
+    /* text-decoration: none; */
+    font-weight: 900;
+    background: linear-gradient(90deg,rgba(42, 123, 155, 1) 14%, rgba(87, 199, 133, 1) 98%);
+    -webkit-background-clip: text;    
+    -webkit-text-fill-color: transparent;
+}
+
+.P2 {
+    font-weight: 650;
+}
+
